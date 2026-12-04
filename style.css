@@ -153,6 +153,31 @@ ul, ol { list-style: none; }
     padding: var(--space) var(--side);
     counter-increment: section;
 }
+/* Photo backgrounds (hero and sections): very faint, black and white, faded at the edges.
+   script.js loads the image from data-bg when the section nears the screen. */
+[data-bg] { position: relative; isolation: isolate; }
+[data-bg]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--section-bg, none) var(--bg-pos, center) / var(--bg-size, cover) no-repeat;
+    filter: grayscale(1);
+    opacity: 0;
+    transition: opacity 1.8s var(--ease);
+    -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+    pointer-events: none;
+}
+.bg-ready::before { opacity: var(--bg-opacity, .09); }
+/* Hero photo is zoomed out to its full height, so fade the sides too */
+.hero[data-bg]::before {
+    -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent), linear-gradient(90deg, transparent 6%, #000 24%, #000 76%, transparent 94%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent), linear-gradient(90deg, transparent 6%, #000 24%, #000 76%, transparent 94%);
+    mask-composite: intersect;
+}
+
 .section-marker { grid-column: 1; display: flex; flex-direction: column; gap: 14px; }
 .section-body { grid-column: 2; min-width: 0; }
 .section-number { color: var(--quiet); font-size: var(--fs-label); }
@@ -431,14 +456,30 @@ ul, ol { list-style: none; }
 .footer-top:hover { color: var(--ink); }
 
 
-/* ---- Scroll reveals ---- */
-.reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity .8s var(--ease), transform .8s var(--ease);
-    transition-delay: var(--reveal-delay, 0s);
-}
-.reveal.is-visible { opacity: 1; transform: translateY(0); }
+/* ---- Load-in animation ----
+   The nav and hero play in sequence on load (pure CSS, only when JS is on
+   so nothing stays hidden without it). */
+@keyframes intro-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes intro-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes intro-name { from { opacity: 0; transform: translateY(.16em); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+.js .nav-logo { animation: intro-down .9s var(--ease) .1s both; }
+.js .nav-links li, .js .menu-toggle { animation: intro-down .9s var(--ease) .18s both; }
+.js .nav-links li:nth-child(2) { animation-delay: .24s; }
+.js .nav-links li:nth-child(3) { animation-delay: .3s; }
+.js .nav-links li:nth-child(4) { animation-delay: .36s; }
+.js .hero-index { animation: intro-up .9s var(--ease) .2s both; }
+.js .hero-name .line { animation: intro-name 1.3s var(--ease) .3s both; }
+.js .hero-name .line + .line { animation-delay: .46s; }
+.js .hero-desc { animation: intro-up 1s var(--ease) .8s both; }
+.js .hero-cta { animation: intro-up 1s var(--ease) .92s both; }
+
+/* ---- Scroll reveals ----
+   Everything below the hero rises in as it enters the screen, siblings in a
+   short cascade. script.js removes the classes once it has played so each
+   element's own hover transitions work again. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; }
+.reveal.is-visible { animation: rise .9s var(--ease) var(--reveal-delay, 0s) both; }
 
 /* ---- Responsive ---- */
 @media (max-width: 1000px) {
@@ -477,6 +518,23 @@ ul, ol { list-style: none; }
     .hero-name { font-size: clamp(5.9rem, 21vw, 9.0rem); line-height: 0.9; }
     .hero-bottom { align-items: flex-start; flex-direction: column; }
     .section { grid-template-columns: 1fr; row-gap: 24px; }
+    /* Photo backgrounds: instead of stretching each photo to fill a tall, narrow
+       section, show it at about 1.5x the screen width in its own shape,
+       centred in the section and faded at the top and bottom. */
+    [data-bg] { overflow-x: clip; }
+    [data-bg]::before,
+    .hero[data-bg]::before {
+        inset: 50% auto auto 50%;
+        width: 150%;
+        aspect-ratio: var(--bg-ratio, 16 / 9);
+        transform: translate(-50%, -50%);
+        background-size: cover;
+        background-position: center;
+        -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+        -webkit-mask-composite: source-over;
+        mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+        mask-composite: add;
+    }
     .copy-email { display: none; }
     .section-body { grid-column: 1; }
     .about-body .about-lead { margin-bottom: 42px; }
@@ -500,5 +558,8 @@ ul, ol { list-style: none; }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .reveal { opacity: 1; transform: none; transition: none; }
+    .reveal { opacity: 1; }
+    .reveal.is-visible, .js .nav-logo, .js .nav-links li, .js .menu-toggle,
+    .js .hero-index, .js .hero-name .line, .js .hero-desc, .js .hero-cta { animation: none; }
+    [data-bg]::before { transition: none; }
 }

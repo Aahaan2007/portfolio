@@ -23,30 +23,51 @@ if (heroIndex) {
     heroIndex.textContent = `01 / ${String(total).padStart(2, '0')}`;
 }
 
-const revealGroups = [
-    '.hero-top',
-    '.hero-name',
-    '.hero-bottom',
+// Scroll reveals: each element rises in when it enters the screen. Siblings
+// (rows, blocks, columns, links) cascade with a short delay. The nav and hero
+// animate on load in CSS, so they are not listed here.
+const revealSelectors = [
     '.section-marker',
-    '.about-body',
-    '.project-list',
+    '.about-lead',
+    '.about-body > p',
+    '.project-list > li',
     '.project-head',
-    '.project-media',
-    '.project-text',
-    '.skills-body',
+    '.video-wrap',
+    '.flow-step',
+    '.project-subtitle',
+    '.detail-block',
+    '.skill-col',
     '.contact-heading',
-    '.contact-email',
-    '.footer'
+    '.contact-email-row',
+    '.contact-link',
+    '.footer > *'
 ];
 
-const revealItems = document.querySelectorAll(revealGroups.join(', '));
-const revealChildren = document.querySelectorAll('.skill-col, .contact-link');
-
-revealItems.forEach((element) => element.classList.add('reveal'));
-revealChildren.forEach((element, index) => {
+const siblingCount = new Map();
+document.querySelectorAll(revealSelectors.join(', ')).forEach((element) => {
+    const parent = element.parentElement;
+    const index = siblingCount.get(parent) || 0;
+    siblingCount.set(parent, index + 1);
     element.classList.add('reveal');
-    element.style.setProperty('--reveal-delay', `${(index % 4) * 0.08}s`);
+    element.style.setProperty('--reveal-delay', `${Math.min(index, 6) * 0.08}s`);
+    // Once played, drop the classes so the element's own hover transitions apply again
+    element.addEventListener('animationend', (e) => {
+        if (e.target !== element || e.animationName !== 'rise') return;
+        element.classList.remove('reveal', 'is-visible');
+        element.style.removeProperty('--reveal-delay');
+    });
 });
+
+// Section photo backgrounds: load each image as its section nears the screen,
+// then fade it in (CSS) once it has arrived.
+const loadSectionBg = (section) => {
+    const img = new Image();
+    img.onload = () => {
+        section.style.setProperty('--section-bg', `url("${section.dataset.bg}")`);
+        section.classList.add('bg-ready');
+    };
+    img.src = section.dataset.bg;
+};
 
 if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -56,10 +77,19 @@ if ('IntersectionObserver' in window) {
             observer.unobserve(entry.target);
         });
     }, { threshold: 0.12 });
-
     document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+    const bgObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            loadSectionBg(entry.target);
+            observer.unobserve(entry.target);
+        });
+    }, { rootMargin: '600px 0px' });
+    document.querySelectorAll('[data-bg]').forEach((section) => bgObserver.observe(section));
 } else {
-    document.querySelectorAll('.reveal').forEach((element) => element.classList.add('is-visible'));
+    document.querySelectorAll('.reveal').forEach((element) => element.classList.remove('reveal'));
+    document.querySelectorAll('[data-bg]').forEach(loadSectionBg);
 }
 
 // Project videos: show a static poster, load the Loom player only on click.
