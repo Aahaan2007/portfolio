@@ -24,7 +24,9 @@
     --ease: cubic-bezier(.22, 1, .36, 1);
 }
 
-html { scroll-behavior: smooth; background: var(--bg); }
+html { scroll-behavior: smooth; background: var(--bg); scrollbar-color: var(--line) var(--bg); }
+::selection { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 body {
     background: var(--bg);
     color: var(--ink);
@@ -77,9 +79,23 @@ ul, ol { list-style: none; }
     font-size: var(--fs-label);
     letter-spacing: .1em;
     text-transform: uppercase;
-    transition: background .2s, color .2s;
+    transition: background .2s, color .2s, opacity .2s;
 }
 .nav-links a:hover { background: var(--ink); color: var(--bg); }
+.nav-links:has(.is-current) a:not(.is-current):not(:hover) { opacity: .45; }
+/* Scroll progress: a thin dark line along the bottom of the white bar */
+.nav-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--bg);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+    opacity: 0;
+    transition: opacity .3s;
+}
+.nav.scrolled .nav-progress { opacity: 1; }
+.nav.menu-open .nav-progress { opacity: 0; }
 /* Scrolled: nav inverts to a white bar */
 .nav.scrolled .nav-logo, .nav.scrolled .nav-links a { color: var(--bg); }
 .nav.scrolled .nav-links a:hover { background: var(--bg); color: var(--ink); }
@@ -170,12 +186,28 @@ ul, ol { list-style: none; }
     gap: 24px;
     padding: 22px 0;
     border-bottom: 1px solid var(--line);
-    transition: padding .25s var(--ease);
+    position: relative;
+    isolation: isolate;
+    transition: padding .35s var(--ease);
 }
+.project-row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px 0 0;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .45s var(--ease);
+}
+.project-row:hover::before { transform: scaleX(1); }
+.project-row:hover,
+.project-row:hover .label,
+.project-row:hover .project-row-arrow { color: var(--bg); }
 .project-row-title { font-size: clamp(1.2rem, 2.2vw, 2rem); letter-spacing: -.04em; line-height: 1.1; }
 .project-row-arrow { color: var(--muted); transition: transform .25s, color .2s; }
-.project-row:hover { padding-left: 12px; }
-.project-row:hover .project-row-arrow { color: var(--ink); transform: translateY(3px); }
+.project-row:hover { padding-left: 16px; padding-right: 16px; }
+.project-row:hover .project-row-arrow { transform: translateY(3px); }
 
 /* One project at a time: script.js adds .has-tabs to #work when there are 2+ projects,
    and clicking a row in the index opens that project below the list.
@@ -184,10 +216,10 @@ ul, ol { list-style: none; }
 .has-tabs .project.is-open { display: block; animation: project-in .6s var(--ease); }
 .has-tabs .project + .project { margin-top: clamp(56px, 7vw, 100px); padding-top: 0; border-top: 0; }
 .has-tabs .project-row .project-row-title { color: var(--muted); transition: color .2s; }
-.has-tabs .project-row:hover .project-row-title,
 .has-tabs .project-row.is-active .project-row-title { color: var(--ink); }
+.has-tabs .project-row:hover .project-row-title { color: var(--bg); }
 .has-tabs .project-row.is-active { padding-left: 12px; }
-.has-tabs .project-row.is-active .project-row-arrow { color: var(--ink); }
+.has-tabs .project-row.is-active:not(:hover) .project-row-arrow { color: var(--ink); }
 @keyframes project-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .has-tabs .project.is-open { animation: none; } }
 
@@ -308,6 +340,7 @@ ul, ol { list-style: none; }
     align-items: center;
     margin-top: 16px;
     border: 1px solid var(--line);
+    counter-reset: flow;
 }
 .flow-step {
     flex: 1;
@@ -317,16 +350,25 @@ ul, ol { list-style: none; }
     text-transform: uppercase;
     text-align: center;
     line-height: 1.4;
+    counter-increment: flow;
 }
+.flow-step::before { content: counter(flow, decimal-leading-zero); display: block; margin-bottom: 6px; color: var(--quiet); }
 .flow-arrow { flex-shrink: 0; padding: 0 4px; color: var(--quiet); }
 
 /* ---- Skills ---- */
-.skills-body { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
-.skill-col { min-height: 250px; padding: 22px 24px 24px 0; border-right: 1px solid var(--line); }
+.skills-body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.skill-col { padding: 22px 24px 28px 0; border-right: 1px solid var(--line); }
 .skill-col:not(:first-child) { padding-left: 24px; }
 .skill-col:last-child { border-right: 0; }
 .col-title { margin-bottom: 38px; color: var(--muted); font-size: var(--fs-label); font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
-.skill-col li { padding: 5px 0; }
+.skill-col ul { counter-reset: skill; }
+.skill-col li { display: flex; gap: 14px; padding: 5px 0; counter-increment: skill; transition: transform .25s var(--ease); }
+.skill-col li::before { content: counter(skill, decimal-leading-zero); color: var(--quiet); font-size: var(--fs-label); line-height: 1.95; transition: color .2s; }
+.skill-col li:hover { transform: translateX(6px); }
+.skill-col li:hover::before { color: var(--ink); }
+.skill-col { container-type: inline-size; }
+/* Narrow columns: drop the numbers so long words like "Orchestration" still fit */
+@container (max-width: 170px) { .skill-col li { gap: 0; overflow-wrap: anywhere; } .skill-col li::before { display: none; } }
 
 /* ---- Contact ---- */
 .contact { padding-bottom: clamp(100px, 17vw, 260px); }
@@ -334,6 +376,19 @@ ul, ol { list-style: none; }
 .contact-heading span { color: var(--muted); }
 .link-arrow { color: var(--muted); transition: transform .25s, color .2s; }
 
+.contact-email-row { display: flex; align-items: center; gap: 24px; border-top: 1px solid var(--line); }
+.contact-email-row .contact-email { flex: 1; min-width: 0; border-top: 0; }
+.copy-email {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--quiet);
+    background: none;
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+.copy-email:hover, .copy-email.is-copied { background: var(--ink); color: var(--bg); }
 .contact-email {
     display: flex;
     justify-content: space-between;
@@ -372,6 +427,9 @@ ul, ol { list-style: none; }
 .contact-icon.icon-solid, .contact-icon .icon-fill { fill: currentColor; stroke: none; }
 
 .footer { display: flex; justify-content: space-between; padding: 22px var(--side); border-top: 1px solid var(--line); }
+.footer-top { transition: color .2s; }
+.footer-top:hover { color: var(--ink); }
+
 
 /* ---- Scroll reveals ---- */
 .reveal {
@@ -396,11 +454,15 @@ ul, ol { list-style: none; }
     .detail-block:last-child { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
     .detail-label { margin-bottom: 12px; }
     .detail-block p { line-height: 1.85; }
-}
-@media (max-width: 800px) {
-    .skills-body { grid-template-columns: repeat(2, 1fr); }
+    /* Project index: the tag drops under the title so the title keeps its width */
+    .project-row { grid-template-columns: 48px minmax(0, 1fr) 56px 20px; row-gap: 8px; }
+    .project-row-tag { grid-column: 2; grid-row: 2; }
+    .skills-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .skill-col:nth-child(2) { border-right: 0; }
     .skill-col:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .skill-col:nth-child(3) { padding-left: 0; }
+}
+@media (max-width: 800px) {
     .project-flow { flex-wrap: wrap; }
 }
 @media (max-width: 600px) {
@@ -415,6 +477,7 @@ ul, ol { list-style: none; }
     .hero-name { font-size: clamp(5.9rem, 21vw, 9.0rem); line-height: 0.9; }
     .hero-bottom { align-items: flex-start; flex-direction: column; }
     .section { grid-template-columns: 1fr; row-gap: 24px; }
+    .copy-email { display: none; }
     .section-body { grid-column: 1; }
     .about-body .about-lead { margin-bottom: 42px; }
     .project, .has-tabs .project + .project { margin-top: 24px; }

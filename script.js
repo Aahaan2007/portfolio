@@ -3,8 +3,12 @@ const menuToggle = document.getElementById('menuToggle');
 const mobileNav = document.getElementById('mobileNav');
 const siteNav = document.getElementById('siteNav');
 
+const navProgress = document.getElementById('navProgress');
+
 const updateNav = () => {
     siteNav.classList.toggle('scrolled', window.scrollY > 40);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    navProgress.style.setProperty('--progress', max > 0 ? Math.min(window.scrollY / max, 1) : 0);
 };
 
 updateNav();
@@ -157,4 +161,32 @@ document.addEventListener('keydown', e => {
         document.body.style.overflow = '';
         menuToggle.focus();
     }
+});
+
+// Nav: mark the link for the section currently in view
+const navLinkFor = new Map([...document.querySelectorAll('.nav-links a')].map((a) => [a.getAttribute('href').slice(1), a]));
+if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            const link = navLinkFor.get(entry.target.id);
+            if (!link) return;
+            if (entry.isIntersecting) navLinkFor.forEach((a) => a.classList.toggle('is-current', a === link));
+            else link.classList.remove('is-current');
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.section[id]').forEach((section) => sectionObserver.observe(section));
+}
+
+// Contact: copy the email address
+document.querySelectorAll('.copy-email').forEach((button) => {
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(button.dataset.email);
+            button.textContent = 'Copied';
+            button.classList.add('is-copied');
+            setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('is-copied'); }, 1800);
+        } catch {
+            window.location.href = `mailto:${button.dataset.email}`;
+        }
+    });
 });
