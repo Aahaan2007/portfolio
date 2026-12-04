@@ -83,8 +83,17 @@
             <!-- Project index: hidden by CSS until there are 2+ projects. Add one row per project. -->
             <ol class="section-body project-list" aria-label="Projects">
                 <li>
-                    <a href="#speed-to-lead" class="project-row">
+                    <a href="#rfq-intake" class="project-row">
                         <span class="project-row-num label">01</span>
+                        <span class="project-row-title">RFQ Intake Assistant</span>
+                        <span class="project-row-tag label">AI Automation / Manufacturing</span>
+                        <span class="project-row-year label">2026</span>
+                        <span class="project-row-arrow" aria-hidden="true">&#8595;</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#speed-to-lead" class="project-row">
+                        <span class="project-row-num label">02</span>
                         <span class="project-row-title">Speed to Lead</span>
                         <span class="project-row-tag label">AI Automation / Real Estate</span>
                         <span class="project-row-year label">2026</span>
@@ -94,7 +103,59 @@
             </ol>
 
             <!-- Project template: copy this whole <article> for each new project
-                 (new id, number, poster image and data-loom-id). -->
+                 (new id, number, poster image and data-loom-id), and add a matching row
+                 to the index above. The first project opens by default; the others open
+                 when their row is clicked (script.js). -->
+            <article class="project" id="rfq-intake">
+                <header class="project-head">
+                    <div>
+                        <div class="project-meta">
+                            <span class="label">AI Automation &nbsp;/&nbsp; Manufacturing</span>
+                            <span class="label">2026</span>
+                        </div>
+                        <h2 class="project-title">RFQ Intake Assistant</h2>
+                    </div>
+                    <span class="project-number outline" aria-hidden="true">01</span>
+                </header>
+
+                <div class="project-main">
+                    <div class="project-media">
+                        <div class="video-wrap" data-loom-id="34113c0d50ad446a83b56c239116d3e6">
+                            <a class="video-poster" href="https://www.loom.com/share/34113c0d50ad446a83b56c239116d3e6" target="_blank" rel="noopener noreferrer" aria-label="Play the RFQ Intake Assistant demo video, 2 minutes 4 seconds">
+                                <img src="assets/projects/rfq-intake.jpg" alt="" width="1024" height="640" loading="lazy">
+                                <span class="video-play">
+                                    <span class="video-play-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"></path></svg></span>
+                                    <span class="label">Play demo &nbsp;/&nbsp; 2:04</span>
+                                </span>
+                            </a>
+                        </div>
+                        <div class="project-flow">
+                            <div class="flow-step">Quote requests hit the inbox</div>
+                            <div class="flow-arrow" aria-hidden="true">&#8594;</div>
+                            <div class="flow-step">AI replies, reads drawings &amp; logs details</div>
+                            <div class="flow-arrow" aria-hidden="true">&#8594;</div>
+                            <div class="flow-step">Shop gets a ready-to-quote sheet</div>
+                        </div>
+                    </div>
+
+                    <div class="project-text">
+                        <p class="project-subtitle">AI intake for quote requests at small metal job shops.</p>
+                        <div class="detail-block">
+                            <h3 class="detail-label label">The Problem</h3>
+                            <p>Quote requests land in a busy inbox with details missing and drawings arriving days later. Rush jobs get buried, and the shop that replies first usually wins the work.</p>
+                        </div>
+                        <div class="detail-block">
+                            <h3 class="detail-label label">What I Built</h3>
+                            <p>An assistant that watches the shop's Gmail and answers every RFQ within minutes. It reads PDF drawings, logs parts, quantities, materials and due dates to a Google Sheet, asks customers for exactly what's missing, matches late drawings to the right request, alerts the owner on line-down emergencies, and sends a morning summary. It never prices or quotes.</p>
+                        </div>
+                        <div class="detail-block">
+                            <h3 class="detail-label label">Who It's For</h3>
+                            <p>Small CNC, fabrication and machine shops that quote from email.</p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
             <article class="project" id="speed-to-lead">
                 <header class="project-head">
                     <div>
@@ -104,7 +165,7 @@
                         </div>
                         <h2 class="project-title">Speed to Lead</h2>
                     </div>
-                    <span class="project-number outline" aria-hidden="true">01</span>
+                    <span class="project-number outline" aria-hidden="true">02</span>
                 </header>
 
                 <div class="project-main">

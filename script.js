@@ -77,10 +77,56 @@ document.querySelectorAll('.video-wrap[data-loom-id]').forEach((wrap) => {
         iframe.allow = 'autoplay; fullscreen';
         iframe.allowFullscreen = true;
 
+        wrap.poster = poster; // kept so the video can be stopped when another project opens
         poster.replaceWith(iframe);
         iframe.focus();
     });
 });
+
+// Project index: open one project at a time below the list. With 2+ projects, only the
+// clicked one is shown, so adding projects never makes the page longer. #project-id links work.
+const workSection = document.getElementById('work');
+const projects = [...document.querySelectorAll('.project')];
+const projectRows = [...document.querySelectorAll('.project-row')];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stopVideo = (project) => {
+    project.querySelectorAll('.video-wrap').forEach((wrap) => {
+        const iframe = wrap.querySelector('iframe');
+        if (iframe && wrap.poster) iframe.replaceWith(wrap.poster);
+    });
+};
+
+const openProject = (id, scroll) => {
+    const target = projects.find((project) => project.id === id);
+    if (!target) return false;
+    projects.forEach((project) => {
+        if (project !== target && project.classList.contains('is-open')) stopVideo(project);
+        project.classList.toggle('is-open', project === target);
+    });
+    projectRows.forEach((row) => {
+        const active = row.getAttribute('href') === `#${id}`;
+        row.classList.toggle('is-active', active);
+        row.setAttribute('aria-expanded', active);
+    });
+    if (scroll) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    return true;
+};
+
+if (workSection && projects.length > 1) {
+    workSection.classList.add('has-tabs');
+    projectRows.forEach((row) => {
+        const id = row.getAttribute('href').slice(1);
+        row.setAttribute('aria-controls', id);
+        row.addEventListener('click', (e) => {
+            e.preventDefault();
+            openProject(id, true);
+            history.replaceState(null, '', `#${id}`);
+        });
+    });
+    // A shared link like /#rfq-intake opens that project; otherwise the first one is open.
+    if (!openProject(location.hash.slice(1), true)) openProject(projects[0].id, false);
+}
 
 menuToggle.addEventListener('click', () => {
     const isOpen = mobileNav.classList.toggle('open');

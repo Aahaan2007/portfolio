@@ -177,6 +177,20 @@ ul, ol { list-style: none; }
 .project-row:hover { padding-left: 12px; }
 .project-row:hover .project-row-arrow { color: var(--ink); transform: translateY(3px); }
 
+/* One project at a time: script.js adds .has-tabs to #work when there are 2+ projects,
+   and clicking a row in the index opens that project below the list.
+   Without JS every project stays visible, stacked. */
+.has-tabs .project { display: none; }
+.has-tabs .project.is-open { display: block; animation: project-in .6s var(--ease); }
+.has-tabs .project + .project { margin-top: clamp(56px, 7vw, 100px); padding-top: 0; border-top: 0; }
+.has-tabs .project-row .project-row-title { color: var(--muted); transition: color .2s; }
+.has-tabs .project-row:hover .project-row-title,
+.has-tabs .project-row.is-active .project-row-title { color: var(--ink); }
+.has-tabs .project-row.is-active { padding-left: 12px; }
+.has-tabs .project-row.is-active .project-row-arrow { color: var(--ink); }
+@keyframes project-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .has-tabs .project.is-open { animation: none; } }
+
 /* A case study is sized to fit one laptop screen: title row on top,
    text on the left, video + flow on the right. */
 .project {
@@ -403,7 +417,7 @@ ul, ol { list-style: none; }
     .section { grid-template-columns: 1fr; row-gap: 24px; }
     .section-body { grid-column: 1; }
     .about-body .about-lead { margin-bottom: 42px; }
-    .project { margin-top: 24px; }
+    .project, .has-tabs .project + .project { margin-top: 24px; }
     .project-row { grid-template-columns: 32px minmax(0, 1fr) 20px; gap: 16px; }
     .project-row-tag, .project-row-year { display: none; }
     .project-title { letter-spacing: -.06em; }
